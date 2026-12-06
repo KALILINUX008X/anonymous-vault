@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RAXNET Encryption Test</title>
+
   <style>
     body {
       background: #090d18;
@@ -12,6 +13,7 @@
       font-family: Arial, sans-serif;
       padding: 30px;
     }
+
     button {
       padding: 14px 20px;
       background: #2563eb;
@@ -19,36 +21,99 @@
       border: 0;
       border-radius: 8px;
       font-size: 16px;
+      cursor: pointer;
     }
+
     #result {
       margin-top: 20px;
-      padding: 15px;
-      background: #172033;
-      border-radius: 8px;
-      white-space: pre-wrap;
+      padding: 18px;
+      background: #020805;
+      border: 1px solid #00ff79;
+      border-radius: 10px;
+      color: #00ff79;
+      font-family: monospace;
+      box-shadow: 0 0 18px #00ff7920;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .terminal-line {
+      animation: appear 0.35s ease;
+    }
+
+    .good {
+      color: #00ff79;
+      text-shadow: 0 0 6px #00ff7955;
+    }
+
+    .bad {
+      color: #ff4545;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
   </style>
 </head>
+
 <body>
   <h1>RAXNET</h1>
   <p>Encryption engine diagnostic</p>
+
   <button id="test">Run encryption test</button>
-  <div id="result">Waiting for test...</div>
+
+  <div id="result">
+    <div class="good">[SYSTEM] Waiting for diagnostics...</div>
+  </div>
 
   <script src="crypto.js"></script>
+
   <script>
-    document.getElementById("test").onclick = async () => {
-      const result = document.getElementById("result");
-      result.textContent = "Testing...";
+    const result = document.getElementById("result");
+    const button = document.getElementById("test");
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function terminalLine(message, status = "good") {
+      const line = document.createElement("div");
+      line.className = "terminal-line " + status;
+      line.textContent = message;
+      result.appendChild(line);
+      await sleep(350);
+    }
+
+    button.onclick = async () => {
+      button.disabled = true;
+      button.textContent = "Running diagnostics...";
+
+      result.innerHTML = "";
 
       try {
+        await terminalLine("[RAXNET] Initializing security diagnostics...");
+        await terminalLine("[SYSTEM] Checking Web Crypto API...");
+
         const salt = RAXNET_CRYPTO.generateSalt();
+        await terminalLine("[PASS] Secure random salt generated.");
+
+        await terminalLine("[SYSTEM] Deriving encryption key...");
 
         const key = await RAXNET_CRYPTO.deriveVaultKey(
           "Q7MK9X2PA5LB",
           ["ORBIT", "MAPLE", "CASTLE"],
           salt
         );
+
+        await terminalLine("[PASS] PBKDF2 key derivation complete.");
+        await terminalLine("[SYSTEM] Initializing AES-256-GCM...");
 
         const original = new TextEncoder().encode(
           "RAXNET encryption test"
@@ -61,6 +126,9 @@
           key
         );
 
+        await terminalLine("[PASS] AES-256-GCM encryption complete.");
+        await terminalLine("[SYSTEM] Verifying encrypted data...");
+
         const decrypted = await RAXNET_CRYPTO.decryptFile(
           encrypted.ciphertext,
           encrypted.nonce,
@@ -70,18 +138,23 @@
         const recovered = new TextDecoder().decode(decrypted);
 
         if (recovered !== "RAXNET encryption test") {
-          throw new Error("Recovered content does not match");
+          throw new Error("Data integrity verification failed.");
         }
 
-        result.textContent =
-          "SUCCESS: Encryption and decryption work.\n" +
-          "AES-256-GCM: Passed\n" +
-          "Key derivation: Passed\n" +
-          "Data integrity: Passed\n" +
-          "Round-trip test: Passed";
+        await terminalLine("[PASS] Decryption successful.");
+        await terminalLine("[PASS] Data integrity verified.");
+        await terminalLine("--------------------------------");
+        await terminalLine("[SUCCESS] ALL TESTS PASSED.");
+
       } catch (error) {
-        result.textContent = "TEST FAILED: " + error.message;
+        await terminalLine(
+          "[ERROR] " + error.message,
+          "bad"
+        );
       }
+
+      button.disabled = false;
+      button.textContent = "Run encryption test";
     };
   </script>
 </body>
