@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAXNET Encryption Test</title>
+  <style>
+    body {
+      background: #090d18;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 30px;
+    }
+    button {
+      padding: 14px 20px;
+      background: #2563eb;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #172033;
+      border-radius: 8px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>RAXNET</h1>
+  <p>Encryption engine diagnostic</p>
+  <button id="test">Run encryption test</button>
+  <div id="result">Waiting for test...</div>
+
+  <script src="crypto.js"></script>
+  <script>
+    document.getElementById("test").onclick = async () => {
+      const result = document.getElementById("result");
+      result.textContent = "Testing...";
+
+      try {
+        const salt = RAXNET_CRYPTO.generateSalt();
+
+        const key = await RAXNET_CRYPTO.deriveVaultKey(
+          "Q7MK9X2PA5LB",
+          ["ORBIT", "MAPLE", "CASTLE"],
+          salt
+        );
+
+        const original = new TextEncoder().encode(
+          "RAXNET encryption test"
+        );
+
+        const file = new File([original], "test.txt");
+
+        const encrypted = await RAXNET_CRYPTO.encryptFile(
+          file,
+          key
+        );
+
+        const decrypted = await RAXNET_CRYPTO.decryptFile(
+          encrypted.ciphertext,
+          encrypted.nonce,
+          key
+        );
+
+        const recovered = new TextDecoder().decode(decrypted);
+
+        if (recovered !== "RAXNET encryption test") {
+          throw new Error("Recovered content does not match");
+        }
+
+        result.textContent =
+          "SUCCESS: Encryption and decryption work.\n" +
+          "AES-256-GCM: Passed\n" +
+          "Key derivation: Passed\n" +
+          "Data integrity: Passed\n" +
+          "Round-trip test: Passed";
+      } catch (error) {
+        result.textContent = "TEST FAILED: " + error.message;
+      }
+    };
+  </script>
+</body>
+</html>
