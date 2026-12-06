@@ -23,7 +23,7 @@ body {
 }
 
 nav {
-  height: 76px;
+  min-height: 76px;
   padding: 0 8%;
   display: flex;
   align-items: center;
@@ -37,11 +37,25 @@ nav {
   letter-spacing: 3px;
 }
 
-.logo span { color: #668cff; }
+.logo span {
+  color: #668cff;
+}
 
 .nav-label {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.nav-label a {
   color: #aab4ca;
   font-size: 13px;
+  text-decoration: none;
+  transition: .2s;
+}
+
+.nav-label a:hover {
+  color: #76a0ff;
 }
 
 .hero {
@@ -175,6 +189,22 @@ h1 span {
   line-height: 1.7;
 }
 
+.vault-link {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 12px 22px;
+  background: #648cff;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.vault-link:hover {
+  background: #4e75e8;
+}
+
 .features {
   max-width: 1000px;
   padding: 60px 22px 90px;
@@ -225,11 +255,39 @@ footer {
 }
 
 @media(max-width:650px) {
-  nav { padding: 0 20px; }
-  .hero { padding-top: 75px; }
-  h1 { letter-spacing: -2px; }
-  .cards { grid-template-columns: 1fr; }
-  .preview { padding: 16px; }
+  nav {
+    padding: 0 20px;
+  }
+
+  .hero {
+    padding-top: 75px;
+  }
+
+  h1 {
+    letter-spacing: -2px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .preview {
+    padding: 16px;
+  }
+}
+
+@media(max-width:450px) {
+  .nav-label {
+    gap: 10px;
+  }
+
+  .nav-label a {
+    font-size: 11px;
+  }
+
+  .logo {
+    font-size: 21px;
+  }
 }
 </style>
 </head>
@@ -238,10 +296,15 @@ footer {
 
 <nav>
   <div class="logo">RAX<span>NET</span></div>
-  <div class="nav-label">PRIVATE CLOUD STORAGE</div>
+
+  <div class="nav-label">
+    <a href="vault.html">PRIVATE VAULT</a>
+    <a href="crypto-test.html">SECURITY</a>
+  </div>
 </nav>
 
 <main>
+
 <section class="hero">
   <div class="tag">YOUR FILES. YOUR KEYS. YOUR PRIVACY.</div>
 
@@ -257,7 +320,7 @@ footer {
   </p>
 
   <div class="actions">
-    <a href="#vault" class="btn primary">Explore RAXNET →</a>
+    <a href="vault.html" class="btn primary">Create Your Vault →</a>
     <a href="#security" class="btn secondary">Our Security</a>
   </div>
 </section>
@@ -265,7 +328,7 @@ footer {
 <section class="preview" id="vault">
   <div class="preview-top">
     <div class="preview-title">Your Private Vault</div>
-    <div class="status">PREVIEW · NOT CONNECTED</div>
+    <div class="status">PROTOTYPE · NOT CONNECTED</div>
   </div>
 
   <div class="upload">
@@ -275,6 +338,10 @@ footer {
       Encrypted file storage is under development.<br>
       Upload functionality is not enabled yet.
     </p>
+
+    <a href="vault.html" class="vault-link">
+      Open Private Vault →
+    </a>
   </div>
 </section>
 
@@ -282,6 +349,7 @@ footer {
   <h2 class="section-heading">Privacy by design.</h2>
 
   <div class="cards">
+
     <div class="card">
       <div class="card-icon">🔐</div>
       <h3>Client-side encryption</h3>
@@ -308,8 +376,10 @@ footer {
         is being developed.
       </p>
     </div>
+
   </div>
 </section>
+
 </main>
 
 <footer>
@@ -319,4 +389,4 @@ footer {
 </footer>
 
 </body>
-  </html>
+</html>
