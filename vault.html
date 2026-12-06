@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAXNET | Private Vault</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: #080d17;
+  color: #e5e7eb;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 720px;
+  margin: 45px auto;
+}
+
+.logo {
+  color: #00e878;
+  font-size: 27px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+.subtitle {
+  color: #8995a8;
+  margin-bottom: 30px;
+}
+
+.panel {
+  background: #111b2b;
+  border: 1px solid #26364d;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 18px;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+p {
+  color: #9caec3;
+  line-height: 1.5;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 9px 0 15px;
+  border: 1px solid #34465e;
+  border-radius: 8px;
+  background: #080f1d;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  padding: 13px 18px;
+  background: #00c96b;
+  color: #04130b;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #00ed80;
+}
+
+.secondary {
+  background: #26364d;
+  color: white;
+}
+
+.hidden {
+  display: none;
+}
+
+.notice {
+  color: #f5c46a;
+  font-size: 13px;
+}
+
+#status {
+  color: #00e878;
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="logo">RAXNET</div>
+  <div class="subtitle">PRIVATE ENCRYPTED STORAGE</div>
+
+  <section class="panel" id="createPanel">
+    <h2>Create a new vault</h2>
+    <p>Create your private vault credentials.</p>
+
+    <label>12-character access code</label>
+    <input
+      id="accessCode"
+      maxlength="12"
+      minlength="12"
+      placeholder="12 uppercase letters or numbers"
+      autocomplete="off"
+    >
+
+    <label>Recovery word 1</label>
+    <input id="word1" maxlength="30" placeholder="Choose a word">
+
+    <label>Recovery word 2</label>
+    <input id="word2" maxlength="30" placeholder="Choose a word">
+
+    <label>Recovery word 3</label>
+    <input id="word3" maxlength="30" placeholder="Choose a word">
+
+    <p class="notice">
+      Keep your credentials safe. This first version does not
+      save vaults online.
+    </p>
+
+    <button id="createButton">Create vault</button>
+    <div id="status"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Existing vault</h2>
+    <p>Online vault unlocking will be added in a later version.</p>
+    <button class="secondary" disabled>Unlock vault — Coming soon</button>
+  </section>
+
+  <section class="panel hidden" id="successPanel">
+    <h2>Vault credentials validated</h2>
+    <p>Your credentials passed the initial validation.</p>
+    <p class="notice">
+      No online vault or files have been created yet.
+    </p>
+  </section>
+
+</div>
+
+<script src="crypto.js"></script>
+
+<script>
+const button = document.getElementById("createButton");
+const status = document.getElementById("status");
+
+button.addEventListener("click", async () => {
+  status.textContent = "";
+  button.disabled = true;
+
+  try {
+    const code = document.getElementById("accessCode")
+      .value.trim().toUpperCase();
+
+    const words = [
+      document.getElementById("word1").value.trim(),
+      document.getElementById("word2").value.trim(),
+      document.getElementById("word3").value.trim()
+    ];
+
+    if (!/^[A-Z0-9]{12}$/.test(code)) {
+      throw new Error("Access code must contain exactly 12 letters or numbers.");
+    }
+
+    if (words.some(word => !word)) {
+      throw new Error("Enter all three recovery words.");
+    }
+
+    if (new Set(words.map(w => w.normalize("NFKC").toLowerCase())).size !== 3) {
+      throw new Error("Choose three different recovery words.");
+    }
+
+    if (!window.crypto || !crypto.subtle || !window.isSecureContext) {
+      throw new Error("Secure browser encryption is unavailable.");
+    }
+
+    const salt = RAXNET_CRYPTO.generateSalt();
+
+    await RAXNET_CRYPTO.deriveVaultKey(code, words, salt);
+
+    document.getElementById("successPanel").classList.remove("hidden");
+    status.textContent = "SUCCESS: Credential and key validation passed.";
+
+  } catch (error) {
+    status.textContent = "ERROR: " + error.message;
+  }
+
+  button.disabled = false;
+});
+</script>
+
+</body>
+</html>
